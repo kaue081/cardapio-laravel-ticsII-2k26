@@ -30,23 +30,24 @@ class HomePage extends Component
     public function quickFill(string $role): void
     {
         $this->authMode = 'login';
-        if ($role === 'admin') {
-            $this->email = 'admin@cardapio.com';
-            $this->password = 'admin123';
-            $this->dispatch('toast', [
-                'type' => 'info',
-                'title' => 'Credenciais de Administrador preenchidas!',
-                'message' => 'Clique em "Acessar Plataforma" para entrar no painel completo.',
-            ]);
-        } else {
-            $this->email = 'cliente@cardapio.com';
-            $this->password = 'cliente123';
-            $this->dispatch('toast', [
-                'type' => 'info',
-                'title' => 'Credenciais de Cliente preenchidas!',
-                'message' => 'Clique em "Acessar Plataforma" para reservar mesa e pedir.',
-            ]);
-        }
+        $credentials = [
+            'admin' => ['admin@cardapio.com', 'admin123', 'Administrador', 'Clique em "Acessar Plataforma" para entrar no painel completo.'],
+            'client' => ['cliente@cardapio.com', 'cliente123', 'Cliente', 'Clique em "Acessar Plataforma" para reservar mesa e pedir.'],
+            'kitchen1' => ['cozinha1@cardapio.com', 'cozinha123', 'Cozinha 1', 'Clique em "Acessar Plataforma" para gerenciar preparo e mesas.'],
+            'kitchen2' => ['cozinha2@cardapio.com', 'cozinha123', 'Cozinha 2', 'Clique em "Acessar Plataforma" para gerenciar preparo e mesas.'],
+            'waiter1' => ['garcom1@cardapio.com', 'garcom123', 'Garçom 1', 'Clique em "Acessar Plataforma" para visualizar entregas da cozinha.'],
+            'waiter2' => ['garcom2@cardapio.com', 'garcom123', 'Garçom 2', 'Clique em "Acessar Plataforma" para visualizar entregas da cozinha.'],
+        ];
+
+        $selected = $credentials[$role] ?? $credentials['client'];
+        $this->email = $selected[0];
+        $this->password = $selected[1];
+
+        $this->dispatch('toast', [
+            'type' => 'info',
+            'title' => "Credenciais de {$selected[2]} preenchidas!",
+            'message' => $selected[3],
+        ]);
     }
 
     public function authenticate()
@@ -65,12 +66,17 @@ class HomePage extends Component
             if (Auth::attempt(['email' => trim($this->email), 'password' => $this->password], $this->remember)) {
                 session()->regenerate();
                 $user = Auth::user();
+                $welcomeMessage = match ($user->role) {
+                    'admin' => 'Painel Administrativo carregado com controle total do SaaS.',
+                    'kitchen' => 'Painel da Cozinha carregado: acompanhe pedidos, mesas e garçons.',
+                    'waiter' => 'Painel do Garçom carregado: veja os pedidos prontos para entrega.',
+                    default => 'Escolha sua mesa com QR Code para iniciar seu pedido.',
+                };
+
                 session()->flash('toast', [
                     'type' => 'success',
                     'title' => 'Bem-vindo(a), ' . $user->name . '!',
-                    'message' => $user->isAdmin()
-                        ? 'Painel Administrativo carregado com controle total do SaaS.'
-                        : 'Escolha sua mesa com QR Code para iniciar seu pedido.',
+                    'message' => $welcomeMessage,
                 ]);
 
                 return $this->redirect(route('painel'), navigate: true);

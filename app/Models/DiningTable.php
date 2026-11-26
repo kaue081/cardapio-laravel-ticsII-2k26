@@ -11,6 +11,7 @@ class DiningTable extends Model
         'name',
         'capacity',
         'location',
+        'location_reference',
         'qr_token',
         'status',
         'reserved_by_user_id',
@@ -33,14 +34,19 @@ class DiningTable extends Model
         return $this->hasMany(Order::class);
     }
 
+    public function photos()
+    {
+        return $this->hasMany(DiningTablePhoto::class);
+    }
+
     public function getQrCodeDataAttribute(): string
     {
-        return url('/mesa/' . $this->qr_token) . " | MESA #{$this->number} ({$this->location})";
+        return url('/mesa/' . $this->qr_token);
     }
 
     public function getQrCodeImageUrlAttribute(): string
     {
-        $payload = urlencode("CARDAPIO-MESA-{$this->number}|LOCAL:{$this->location}|TOKEN:{$this->qr_token}|CAP:{$this->capacity}");
+        $payload = urlencode(url('/mesa/' . $this->qr_token));
         return "https://api.qrserver.com/v1/create-qr-code/?size=240x240&color=006241&bgcolor=ffffff&margin=10&data={$payload}";
     }
 }

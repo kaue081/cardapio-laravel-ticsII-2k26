@@ -1,4 +1,4 @@
-<div class="min-h-screen flex flex-col bg-sb-cream">
+<div class="min-h-screen flex flex-col bg-sb-cream overflow-x-hidden">
     <!-- Topbar Administrativa / Portal do Cliente -->
     <header class="sticky top-0 z-40 bg-sb-dark text-white border-b border-white/10 shadow-lg">
         <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-18 py-3 flex flex-wrap items-center justify-between gap-4">
@@ -11,12 +11,26 @@
                     <div>
                         <div class="flex items-center gap-2">
                             <span class="font-display text-xl font-extrabold tracking-tight text-white">CARDAPIO</span>
-                            <span class="text-[10px] font-extrabold uppercase tracking-wider px-2.5 py-0.5 rounded-full {{ $user->isAdmin() ? 'bg-sb-gold text-sb-deep' : 'bg-sb-emerald text-white' }}">
-                                {{ $user->isAdmin() ? 'Perfil Admin' : 'Perfil Cliente' }}
+                            @php
+                                $badgeColor = match($user->role) {
+                                    'admin' => 'bg-sb-gold text-sb-deep',
+                                    'kitchen' => 'bg-orange-400 text-slate-950',
+                                    'waiter' => 'bg-sky-400 text-slate-950',
+                                    default => 'bg-sb-emerald text-white',
+                                };
+                                $roleSubtitle = match($user->role) {
+                                    'admin' => 'Central Administrativa SaaS & Controle de Operação',
+                                    'kitchen' => 'Painel da Cozinha • Mesas, Pedidos, Garçons & Utensílios',
+                                    'waiter' => 'Painel do Garçom • Entregas da Cozinha para as Mesas',
+                                    default => 'Reserva de Mesa com QR Code & Cardápio Digital',
+                                };
+                            @endphp
+                            <span class="text-[10px] font-extrabold uppercase tracking-wider px-2.5 py-0.5 rounded-full {{ $badgeColor }}">
+                                Perfil {{ $user->roleLabel() }}
                             </span>
                         </div>
                         <p class="text-[11px] text-emerald-200/75 hidden sm:block">
-                            {{ $user->isAdmin() ? 'Central Administrativa SaaS & Controle de Operação' : 'Reserva de Mesa com QR Code & Cardápio Digital' }}
+                            {{ $roleSubtitle }}
                         </p>
                     </div>
                 </a>
@@ -31,15 +45,6 @@
                         <x-icon name="qr-code" class="w-4 h-4 text-sb-mint" />
                         <span>Mesa #{{ $myReservedTable->number }} • {{ Str::limit($myReservedTable->location, 22) }}</span>
                         <span class="bg-white/20 px-1.5 py-0.5 rounded text-[10px]">Ver QR</span>
-                    </button>
-                @endif
-
-                @if($user->isAdmin())
-                    <button type="button"
-                            wire:click="switchTab('{{ $activeTab === 'client_view' ? 'overview' : 'client_view' }}')"
-                            class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-extrabold transition cursor-pointer {{ $activeTab === 'client_view' ? 'bg-sb-mint text-sb-dark' : 'bg-white/10 hover:bg-white/20 text-white' }}">
-                        <x-icon name="eye" class="w-4 h-4" />
-                        {{ $activeTab === 'client_view' ? 'Voltar ao Admin' : 'Visão do Cliente' }}
                     </button>
                 @endif
 
@@ -58,8 +63,8 @@
             </div>
         </div>
 
-        <!-- Barra de Navegação de Abas (Apenas para Admin quando não está no modo cliente) -->
-        @if($user->isAdmin() && $activeTab !== 'client_view')
+        <!-- Barra de Navegação de Abas (Apenas para Admin quando não está nas visões de cliente/cozinha/garçom) -->
+        @if($user->isAdmin() && !in_array($activeTab, ['client_view', 'kitchen_view', 'waiter_view']))
             <div class="bg-sb-deep/80 border-t border-white/10">
                 <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex items-center gap-1.5 overflow-x-auto py-2 no-scrollbar">
                     @php
@@ -98,7 +103,7 @@
         {{-- ==================================================================== --}}
         {{-- MODO 1: PAINEL DO ADMINISTRADOR (CRUD COMPLETO DE TODAS AS FUNÇÕES) --}}
         {{-- ==================================================================== --}}
-        @if($user->isAdmin() && $activeTab !== 'client_view')
+        @if($user->isAdmin() && !in_array($activeTab, ['client_view', 'kitchen_view', 'waiter_view']))
 
             {{-- ABA 1: OVERVIEW / DASHBOARD EXECUTIVO --}}
             @if($activeTab === 'overview')
@@ -186,6 +191,52 @@
                             <p class="text-xs text-slate-500 mt-1">Em {{ $categories->count() }} categorias ativas</p>
                         </div>
                     </div>
+
+                    <!-- Alertas da Cozinha: Utensílios Alimentares em Falta -->
+                    @if($supplyAlerts->isNotEmpty())
+                        <div class="bg-white rounded-3xl p-6 border-2 {{ $stats['pending_supply_alerts'] > 0 ? 'border-red-300' : 'border-emerald-950/10' }} shadow-sb-sm">
+                            <div class="flex flex-wrap items-center justify-between gap-4 mb-4">
+                                <div>
+                                    <span class="text-xs font-extrabold uppercase tracking-wider text-red-600">Comunicação Cozinha → Admin</span>
+                                    <h2 class="font-display text-xl font-bold text-sb-dark">
+                                        Utensílios & Materiais Alimentares em Falta ({{ $stats['pending_supply_alerts'] }} pendentes)
+                                    </h2>
+                                </div>
+                            </div>
+
+                            <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
+                                @foreach($supplyAlerts->take(6) as $alert)
+                                    <div class="rounded-2xl p-4 border flex items-start justify-between gap-3 {{ $alert->status === 'pending' ? 'bg-red-50/70 border-red-200' : 'bg-emerald-50/50 border-emerald-200' }}">
+                                        <div>
+                                            <div class="flex items-center gap-2">
+                                                <span class="px-2 py-0.5 rounded-full text-[10px] font-extrabold uppercase {{ $alert->status === 'pending' ? 'bg-red-200 text-red-900' : 'bg-emerald-200 text-emerald-900' }}">
+                                                    {{ $alert->status === 'pending' ? 'Em Falta' : 'Resolvido' }}
+                                                </span>
+                                                @if($alert->order)
+                                                    <span class="text-[11px] font-bold text-slate-600">
+                                                        Pedido #{{ $alert->order->id }} (Mesa #{{ $alert->order->diningTable->number }})
+                                                    </span>
+                                                @endif
+                                            </div>
+                                            <p class="font-bold text-sm text-slate-900 mt-1.5">{{ $alert->item_name }}</p>
+                                            @if($alert->notes)
+                                                <p class="text-xs text-slate-600 mt-0.5">{{ $alert->notes }}</p>
+                                            @endif
+                                            <p class="text-[11px] text-slate-400 mt-1">
+                                                Reportado por {{ $alert->user->name }} às {{ $alert->created_at->format('H:i') }}
+                                            </p>
+                                        </div>
+                                        @if($alert->status === 'pending')
+                                            <button type="button" wire:click="resolveSupplyAlert({{ $alert->id }})"
+                                                    class="px-3 py-1.5 rounded-xl bg-sb-green hover:bg-sb-dark text-white text-xs font-extrabold shrink-0 cursor-pointer">
+                                                Resolver
+                                            </button>
+                                        @endif
+                                    </div>
+                                @endforeach
+                            </div>
+                        </div>
+                    @endif
 
                     <!-- Mapa Ao Vivo das Mesas & QR Codes para Garçons -->
                     <div class="bg-white rounded-3xl p-6 border border-emerald-950/10 shadow-sb-sm">
@@ -509,6 +560,12 @@
                                 </div>
 
                                 <div>
+                                    <label class="block text-xs font-bold uppercase text-slate-700 mb-1">Referência Visual p/ Cliente (Página QR)</label>
+                                    <textarea wire:model="tableLocationReference" rows="2" placeholder="Ex: Ao lado do jardim vertical, próximo às tomadas..."
+                                              class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm"></textarea>
+                                </div>
+
+                                <div>
                                     <label class="block text-xs font-bold uppercase text-slate-700 mb-1">Status Inicial</label>
                                     <select wire:model="tableStatus" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm bg-white">
                                         <option value="available">Livre / Disponível</option>
@@ -554,10 +611,18 @@
                                     </div>
                                 @endif
 
-                                <div class="mt-4 pt-3 border-t border-slate-100 flex items-center justify-between">
-                                    <button wire:click="openQrModal({{ $t->id }})" class="text-xs font-extrabold text-sb-green hover:underline flex items-center gap-1 cursor-pointer">
-                                        <x-icon name="printer" class="w-3.5 h-3.5" /> Placa QR do Garçom
-                                    </button>
+                                <div class="mt-4 pt-3 border-t border-slate-100 flex flex-wrap items-center justify-between gap-2">
+                                    <div class="flex flex-wrap items-center gap-2.5">
+                                        <button wire:click="openQrModal({{ $t->id }})" class="text-xs font-extrabold text-sb-green hover:underline flex items-center gap-1 cursor-pointer">
+                                            <x-icon name="printer" class="w-3.5 h-3.5" /> Placa QR
+                                        </button>
+                                        <button wire:click="selectTableForPhotos({{ $t->id }})" class="text-xs font-extrabold text-sky-700 hover:underline flex items-center gap-1 cursor-pointer">
+                                            <x-icon name="eye" class="w-3.5 h-3.5" /> Fotos ({{ $t->photos->count() }})
+                                        </button>
+                                        <a href="{{ route('mesa.show', $t->qr_token) }}" target="_blank" class="text-xs font-bold text-slate-500 hover:text-sb-green hover:underline">
+                                            Página QR ↗
+                                        </a>
+                                    </div>
                                     <div class="flex items-center gap-1.5">
                                         @if($t->status !== 'available')
                                             <button wire:click="forceReleaseTable({{ $t->id }})" class="text-xs font-bold text-amber-700 bg-amber-100 px-2.5 py-1 rounded-lg cursor-pointer">
@@ -575,6 +640,67 @@
                             </div>
                         @endforeach
                     </div>
+
+                    @if($photoManagerTable)
+                        <div class="lg:col-span-12 bg-white rounded-3xl p-5 sm:p-6 border-2 border-sky-300 shadow-sb space-y-5">
+                            <div class="flex flex-wrap items-center justify-between gap-4">
+                                <div>
+                                    <span class="text-xs font-extrabold uppercase tracking-wider text-sky-700">CRUD de Fotos & Referências (Somente Admin)</span>
+                                    <h3 class="font-display text-xl font-bold text-sb-dark">
+                                        Galeria da {{ $photoManagerTable->name }}
+                                    </h3>
+                                </div>
+                                <button type="button" wire:click="closePhotoManager" class="px-3.5 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-xs font-bold text-slate-700 cursor-pointer">
+                                    Fechar Galeria
+                                </button>
+                            </div>
+
+                            <form wire:submit="saveTablePhoto" class="grid grid-cols-1 md:grid-cols-12 gap-3 items-end bg-slate-50 p-4 rounded-2xl border border-slate-200">
+                                <div class="md:col-span-5">
+                                    <label class="block text-xs font-bold uppercase text-slate-700 mb-1">URL da Foto *</label>
+                                    <input type="url" wire:model="photoUrl" required placeholder="https://images.unsplash.com/..."
+                                           class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 bg-white text-sm">
+                                    @error('photoUrl') <span class="text-xs text-red-600 font-semibold">{{ $message }}</span> @enderror
+                                </div>
+                                <div class="md:col-span-5">
+                                    <label class="block text-xs font-bold uppercase text-slate-700 mb-1">Referência / Legenda da Foto</label>
+                                    <input type="text" wire:model="photoCaption" placeholder="Ex: Vista próxima ao jardim vertical"
+                                           class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 bg-white text-sm">
+                                </div>
+                                <div class="md:col-span-2 flex gap-2">
+                                    <button type="submit" class="w-full py-2.5 px-4 rounded-xl bg-sb-green hover:bg-sb-dark text-white font-extrabold text-xs cursor-pointer">
+                                        {{ $editingPhotoId ? 'Salvar' : 'Adicionar' }}
+                                    </button>
+                                    @if($editingPhotoId)
+                                        <button type="button" wire:click="resetPhotoForm" class="py-2.5 px-3 rounded-xl bg-slate-200 text-slate-700 font-bold text-xs cursor-pointer">
+                                            X
+                                        </button>
+                                    @endif
+                                </div>
+                            </form>
+
+                            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+                                @forelse($photoManagerTable->photos as $photo)
+                                    <div class="rounded-2xl overflow-hidden border border-slate-200 bg-white flex flex-col justify-between">
+                                        <img src="{{ $photo->photo_url }}" alt="{{ $photo->caption ?: $photoManagerTable->name }}" class="w-full h-40 object-cover bg-slate-100">
+                                        <div class="p-3.5 flex items-start justify-between gap-2">
+                                            <p class="text-xs font-semibold text-slate-700">{{ $photo->caption ?: 'Sem legenda' }}</p>
+                                            <div class="flex items-center gap-1 shrink-0">
+                                                <button type="button" wire:click="editTablePhoto({{ $photo->id }})" class="p-1.5 rounded-lg hover:bg-slate-100 text-sb-green cursor-pointer">
+                                                    <x-icon name="edit" class="w-4 h-4" />
+                                                </button>
+                                                <button type="button" wire:click="deleteTablePhoto({{ $photo->id }})" class="p-1.5 rounded-lg hover:bg-red-50 text-red-600 cursor-pointer">
+                                                    <x-icon name="trash" class="w-4 h-4" />
+                                                </button>
+                                            </div>
+                                        </div>
+                                    </div>
+                                @empty
+                                    <p class="text-xs text-slate-500 italic col-span-full">Nenhuma foto cadastrada ainda para esta mesa.</p>
+                                @endforelse
+                            </div>
+                        </div>
+                    @endif
                 </div>
             @endif
 
@@ -713,11 +839,21 @@
                                     </div>
 
                                     <!-- Itens do Pedido -->
+                                    @php
+                                        $adminOrderPrepTime = $order->items->max(fn ($i) => $i->dish->prep_time ?? 15) ?? 15;
+                                    @endphp
                                     <div class="mt-4 pt-4 border-t border-slate-100 space-y-2">
+                                        <div class="flex items-center justify-between text-[11px] font-bold text-slate-500 pb-1">
+                                            <span>Itens do Pedido</span>
+                                            <span class="inline-flex items-center gap-1 text-sb-green">
+                                                <x-icon name="clock" class="w-3.5 h-3.5" /> Preparo estimado: {{ $adminOrderPrepTime }} min
+                                            </span>
+                                        </div>
                                         @foreach($order->items as $item)
                                             <div class="flex items-center justify-between text-xs">
                                                 <span class="font-bold text-slate-800">
                                                     {{ $item->quantity }}x {{ $item->dish->name ?? 'Item' }}
+                                                    <span class="text-slate-400 font-semibold">({{ $item->dish->prep_time ?? 15 }} min)</span>
                                                 </span>
                                                 <span class="text-slate-500">
                                                     R$ {{ number_format($item->unit_price * $item->quantity, 2, ',', '.') }}
@@ -747,12 +883,12 @@
                 </div>
             @endif
 
-            {{-- ABA 7: GESTÃO DE USUÁRIOS (ADMIN & CLIENTES) --}}
+            {{-- ABA 7: GESTÃO DE USUÁRIOS (ADMIN, COZINHA, GARÇOM & CLIENTES) --}}
             @if($activeTab === 'users')
                 <div wire:key="admin-tab-users" class="bg-white rounded-3xl p-6 border border-emerald-950/10 shadow-sb-sm screen-transition">
                     <div class="mb-6">
                         <span class="text-xs font-extrabold uppercase tracking-wider text-sb-green">Controle de Acesso</span>
-                        <h2 class="font-display text-2xl font-bold text-sb-dark">Usuários Cadastrados (Perfis Admin & Cliente)</h2>
+                        <h2 class="font-display text-2xl font-bold text-sb-dark">Usuários Cadastrados (Admin, Cozinha, Garçom & Cliente)</h2>
                     </div>
 
                     <div class="overflow-x-auto">
@@ -768,20 +904,32 @@
                             </thead>
                             <tbody class="divide-y divide-slate-100 text-sm">
                                 @foreach($users as $u)
+                                    @php
+                                        $uBadge = match($u->role) {
+                                            'admin' => 'bg-sb-gold/25 text-sb-dark',
+                                            'kitchen' => 'bg-orange-100 text-orange-800',
+                                            'waiter' => 'bg-sky-100 text-sky-800',
+                                            default => 'bg-emerald-100 text-sb-green',
+                                        };
+                                    @endphp
                                     <tr class="hover:bg-slate-50/80">
                                         <td class="py-3.5 px-4 font-bold text-slate-900">{{ $u->name }}</td>
                                         <td class="py-3.5 px-4 text-slate-600 font-mono text-xs">{{ $u->email }}</td>
                                         <td class="py-3.5 px-4">
-                                            <span class="px-2.5 py-1 rounded-full text-xs font-extrabold {{ $u->role === 'admin' ? 'bg-sb-gold/25 text-sb-dark' : 'bg-emerald-100 text-sb-green' }}">
-                                                {{ $u->role === 'admin' ? 'Administrador' : 'Cliente' }}
+                                            <span class="px-2.5 py-1 rounded-full text-xs font-extrabold {{ $uBadge }}">
+                                                {{ $u->roleLabel() }}
                                             </span>
                                         </td>
                                         <td class="py-3.5 px-4 text-xs font-semibold text-slate-500">{{ $u->orders_count }} pedidos</td>
                                         <td class="py-3.5 px-4 text-right space-x-2">
                                             @if($u->id !== $user->id)
-                                                <button wire:click="toggleUserRole({{ $u->id }})" class="text-xs font-bold text-sb-green hover:underline cursor-pointer">
-                                                    Tornar {{ $u->role === 'admin' ? 'Cliente' : 'Admin' }}
-                                                </button>
+                                                <select wire:change="setUserRole({{ $u->id }}, $event.target.value)"
+                                                        class="px-2.5 py-1 rounded-lg border border-slate-200 text-xs font-bold text-slate-700 bg-white">
+                                                    <option value="client" @selected($u->role === 'client')>Cliente</option>
+                                                    <option value="kitchen" @selected($u->role === 'kitchen')>Cozinha</option>
+                                                    <option value="waiter" @selected($u->role === 'waiter')>Garçom</option>
+                                                    <option value="admin" @selected($u->role === 'admin')>Administrador</option>
+                                                </select>
                                                 <button wire:click="deleteUser({{ $u->id }})" class="text-xs font-bold text-red-600 hover:underline cursor-pointer">
                                                     Excluir
                                                 </button>
@@ -796,6 +944,12 @@
                     </div>
                 </div>
             @endif
+
+        @elseif(($user->isKitchen() || $user->isAdmin()) && $activeTab === 'kitchen_view')
+            @include('livewire.partials.kitchen-panel')
+
+        @elseif(($user->isWaiter() || $user->isAdmin()) && $activeTab === 'waiter_view')
+            @include('livewire.partials.waiter-panel')
 
         @else
             {{-- ==================================================================== --}}
@@ -1296,10 +1450,42 @@
                                             </div>
                                         </div>
 
+                                        @if($order->status === 'ready' || ($order->delivery_notified && $order->status !== 'delivered'))
+                                            <div class="mb-4 p-3.5 rounded-2xl bg-emerald-50 border-2 border-sb-green/40 flex items-center gap-3 text-sb-dark">
+                                                <div class="w-9 h-9 rounded-xl bg-sb-green text-white flex items-center justify-center shrink-0">
+                                                    <x-icon name="bell" class="w-5 h-5" />
+                                                </div>
+                                                <div class="text-xs">
+                                                    <p class="font-extrabold text-sb-green uppercase tracking-wider">Aviso da Cozinha</p>
+                                                    <p class="font-bold mt-0.5">
+                                                        Seu pedido está pronto e será entregue na Mesa #{{ $order->diningTable->number }} por um garçom!
+                                                    </p>
+                                                </div>
+                                            </div>
+                                        @elseif($order->status === 'delivered')
+                                            <div class="mb-4 p-3 rounded-2xl bg-slate-100 border border-slate-200 flex items-center gap-2 text-xs font-bold text-slate-700">
+                                                <x-icon name="check-circle" class="w-4 h-4 text-sb-green" />
+                                                Pedido entregue na Mesa #{{ $order->diningTable->number }}
+                                                @if($order->waiter) por {{ $order->waiter->name }} @endif.
+                                            </div>
+                                        @endif
+
+                                        @php
+                                            $clientOrderPrepTime = $order->items->max(fn ($i) => $i->dish->prep_time ?? 15) ?? 15;
+                                        @endphp
                                         <div class="space-y-1.5 text-xs text-slate-600">
+                                            <div class="flex items-center justify-between text-[11px] font-bold text-slate-500 pb-1">
+                                                <span>Itens pedidos</span>
+                                                <span class="inline-flex items-center gap-1 text-sb-green">
+                                                    <x-icon name="clock" class="w-3.5 h-3.5" /> Tempo de preparo: {{ $clientOrderPrepTime }} min
+                                                </span>
+                                            </div>
                                             @foreach($order->items as $item)
                                                 <div class="flex justify-between">
-                                                    <span class="font-semibold">{{ $item->quantity }}x {{ $item->dish->name ?? 'Prato' }}</span>
+                                                    <span class="font-semibold">
+                                                        {{ $item->quantity }}x {{ $item->dish->name ?? 'Prato' }}
+                                                        <span class="text-slate-400 font-normal">({{ $item->dish->prep_time ?? 15 }} min)</span>
+                                                    </span>
                                                     <span>R$ {{ number_format($item->unit_price * $item->quantity, 2, ',', '.') }}</span>
                                                 </div>
                                             @endforeach
@@ -1318,7 +1504,7 @@
     <!-- MODAL DE QR CODE DA MESA (LOCALIZADOR PARA OS GARÇONS & CLIENTES) -->
     @if($qrModalTable)
         <div class="fixed inset-0 z-50 bg-sb-deep/80 backdrop-blur-sm flex items-center justify-center p-4 screen-transition">
-            <div class="bg-white rounded-3xl max-w-md w-full overflow-hidden shadow-2xl border-2 border-sb-mint">
+            <div class="bg-white rounded-3xl max-w-md w-full max-h-[92vh] overflow-y-auto shadow-2xl border-2 border-sb-mint">
                 <div class="bg-gradient-to-r from-sb-green to-sb-dark p-6 text-white flex items-center justify-between">
                     <div class="flex items-center gap-3">
                         <div class="w-10 h-10 rounded-2xl bg-white/15 flex items-center justify-center">
@@ -1363,12 +1549,16 @@
                     </div>
 
                     <p class="text-xs text-slate-500 leading-relaxed">
-                        Este código QR identifica exatamente o setor e número da mesa para os garçons realizarem a entrega sem erros.
+                        Este código QR leva para a página externa com fotos e referências da mesa para o cliente e garçons localizarem sem erros.
                     </p>
 
-                    <div class="flex gap-3 pt-2">
+                    <div class="flex flex-col sm:flex-row gap-2.5 pt-2">
+                        <a href="{{ route('mesa.show', $qrModalTable->qr_token) }}" target="_blank"
+                           class="flex-1 py-3 rounded-xl bg-sb-mint hover:bg-sb-green hover:text-white text-sb-dark font-extrabold text-xs flex items-center justify-center gap-2 transition">
+                            <x-icon name="map-pin" class="w-4 h-4" /> Ver Fotos & Local
+                        </a>
                         <button onclick="window.print()" class="flex-1 py-3 rounded-xl bg-sb-soft hover:bg-sb-mint text-sb-dark font-extrabold text-xs flex items-center justify-center gap-2 transition cursor-pointer">
-                            <x-icon name="printer" class="w-4 h-4" /> Imprimir Placa QR
+                            <x-icon name="printer" class="w-4 h-4" /> Imprimir Placa
                         </button>
                         <button wire:click="closeQrModal" class="flex-1 py-3 rounded-xl bg-sb-green hover:bg-sb-dark text-white font-extrabold text-xs transition cursor-pointer">
                             Fechar

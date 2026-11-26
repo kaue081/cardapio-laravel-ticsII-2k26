@@ -14,6 +14,7 @@ class User extends Authenticatable
         'name',
         'email',
         'role',
+        'is_available',
         'phone',
         'password',
     ];
@@ -28,12 +29,38 @@ class User extends Authenticatable
         return [
             'email_verified_at' => 'datetime',
             'password' => 'hashed',
+            'is_available' => 'boolean',
         ];
     }
 
     public function isAdmin(): bool
     {
         return $this->role === 'admin';
+    }
+
+    public function isKitchen(): bool
+    {
+        return $this->role === 'kitchen';
+    }
+
+    public function isWaiter(): bool
+    {
+        return $this->role === 'waiter';
+    }
+
+    public function isClient(): bool
+    {
+        return $this->role === 'client';
+    }
+
+    public function roleLabel(): string
+    {
+        return match ($this->role) {
+            'admin' => 'Administrador',
+            'kitchen' => 'Cozinha',
+            'waiter' => 'Garçom',
+            default => 'Cliente',
+        };
     }
 
     public function reservedTable()

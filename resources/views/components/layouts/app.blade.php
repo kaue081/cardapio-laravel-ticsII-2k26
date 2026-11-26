@@ -90,7 +90,7 @@
         ::-webkit-scrollbar-thumb:hover { background: #1E3932; }
     </style>
 </head>
-<body class="bg-sb-cream text-slate-800 antialiased selection:bg-sb-green selection:text-white min-h-screen flex flex-col">
+<body class="bg-sb-cream text-slate-800 antialiased selection:bg-sb-green selection:text-white min-h-screen flex flex-col overflow-x-hidden">
 
     <!-- React-style Toast Notification Container (Sonner / React Hot Toast Inspired) -->
     <div x-data="{
@@ -120,7 +120,7 @@
             }
         }"
         @toast.window="addToast($event.detail)"
-        class="fixed top-5 right-5 z-[9999] flex flex-col gap-3 w-full max-w-sm pointer-events-none px-4 sm:px-0">
+        class="fixed top-4 inset-x-0 sm:inset-x-auto sm:top-5 sm:right-5 z-[9999] flex flex-col gap-3 w-full max-w-sm mx-auto sm:mx-0 pointer-events-none px-4 sm:px-0">
 
         <template x-for="toast in toasts" :key="toast.id">
             <div x-show="toast.visible"

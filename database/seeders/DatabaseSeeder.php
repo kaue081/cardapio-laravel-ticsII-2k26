@@ -4,6 +4,7 @@ namespace Database\Seeders;
 
 use App\Models\Category;
 use App\Models\DiningTable;
+use App\Models\DiningTablePhoto;
 use App\Models\Dish;
 use App\Models\Notice;
 use App\Models\Order;
@@ -31,8 +32,53 @@ class DatabaseSeeder extends Seeder
             [
                 'name' => 'Carlos Eduardo (Cliente)',
                 'role' => 'client',
+                'is_available' => true,
                 'phone' => '(11) 98888-1111',
                 'password' => Hash::make('cliente123'),
+            ]
+        );
+
+        User::updateOrCreate(
+            ['email' => 'cozinha1@cardapio.com'],
+            [
+                'name' => 'Chef Marcos (Cozinha 1)',
+                'role' => 'kitchen',
+                'is_available' => true,
+                'phone' => '(11) 97777-1001',
+                'password' => Hash::make('cozinha123'),
+            ]
+        );
+
+        User::updateOrCreate(
+            ['email' => 'cozinha2@cardapio.com'],
+            [
+                'name' => 'Chef Juliana (Cozinha 2)',
+                'role' => 'kitchen',
+                'is_available' => true,
+                'phone' => '(11) 97777-1002',
+                'password' => Hash::make('cozinha123'),
+            ]
+        );
+
+        User::updateOrCreate(
+            ['email' => 'garcom1@cardapio.com'],
+            [
+                'name' => 'Lucas Silva (Garçom 1)',
+                'role' => 'waiter',
+                'is_available' => true,
+                'phone' => '(11) 96666-2001',
+                'password' => Hash::make('garcom123'),
+            ]
+        );
+
+        User::updateOrCreate(
+            ['email' => 'garcom2@cardapio.com'],
+            [
+                'name' => 'Fernanda Costa (Garçom 2)',
+                'role' => 'waiter',
+                'is_available' => true,
+                'phone' => '(11) 96666-2002',
+                'password' => Hash::make('garcom123'),
             ]
         );
 
@@ -184,53 +230,90 @@ class DatabaseSeeder extends Seeder
                 'name' => 'Mesa 01 • Varanda Botânica',
                 'capacity' => 2,
                 'location' => 'Setor A - Varanda Externa (Próximo à Entrada)',
+                'location_reference' => 'Logo após passar pela porta principal de vidro, vire à direita em direção ao jardim vertical. A mesa fica próxima às plantas e tomadas laterais.',
                 'qr_token' => 'QR-CARDAPIO-M01-VARANDA',
                 'status' => 'available',
+                'photos' => [
+                    ['url' => 'https://images.unsplash.com/photo-1554118811-1e0d58224f24?auto=format&fit=crop&w=800&q=80', 'caption' => 'Vista da Varanda Botânica próxima à entrada'],
+                    ['url' => 'https://images.unsplash.com/photo-1445116572660-236099ec97a0?auto=format&fit=crop&w=800&q=80', 'caption' => 'Ambiente iluminado com plantas ao redor'],
+                ],
             ],
             [
                 'number' => 2,
                 'name' => 'Mesa 02 • Salão Central',
                 'capacity' => 4,
                 'location' => 'Setor B - Salão Principal (Corredor Central)',
+                'location_reference' => 'No centro do salão principal, alinhada com o lustre central e de frente para a vitrine de croissants.',
                 'qr_token' => 'QR-CARDAPIO-M02-SALAO',
                 'status' => 'available',
+                'photos' => [
+                    ['url' => 'https://images.unsplash.com/photo-1517248135467-4c7edcad34c4?auto=format&fit=crop&w=800&q=80', 'caption' => 'Salão Central com mesas de madeira'],
+                ],
             ],
             [
                 'number' => 3,
                 'name' => 'Mesa 03 • Lounge Sofá Esmeralda',
                 'capacity' => 6,
                 'location' => 'Setor C - Lounge Conforto (Parede Verde)',
+                'location_reference' => 'Ao fundo do salão à esquerda, junto ao sofá estofado verde-esmeralda e quadro botânico.',
                 'qr_token' => 'QR-CARDAPIO-M03-LOUNGE',
                 'status' => 'available',
+                'photos' => [
+                    ['url' => 'https://images.unsplash.com/photo-1559925393-8be0ec4767c8?auto=format&fit=crop&w=800&q=80', 'caption' => 'Área Lounge com sofás confortáveis'],
+                ],
             ],
             [
                 'number' => 4,
                 'name' => 'Mesa 04 • Deck Jardim',
                 'capacity' => 4,
                 'location' => 'Setor A - Deck Coberto (Vista Jardim)',
+                'location_reference' => 'Siga pelo corredor lateral direito até o deck coberto de madeira com vista para o jardim interno.',
                 'qr_token' => 'QR-CARDAPIO-M04-DECK',
                 'status' => 'available',
+                'photos' => [
+                    ['url' => 'https://images.unsplash.com/photo-1466978913421-dad2ebd01d17?auto=format&fit=crop&w=800&q=80', 'caption' => 'Deck coberto com vista aberta'],
+                ],
             ],
             [
                 'number' => 5,
                 'name' => 'Mesa 05 • Cabine Executiva VIP',
                 'capacity' => 8,
                 'location' => 'Setor D - Mezanino Reservado (Tomadas + Som Ambiente)',
+                'location_reference' => 'Suba a escada principal para o mezanino superior. Primeira cabine privativa à esquerda, equipada com tomadas USB.',
                 'qr_token' => 'QR-CARDAPIO-M05-VIP',
                 'status' => 'available',
+                'photos' => [
+                    ['url' => 'https://images.unsplash.com/photo-1521017432531-fbd92d768814?auto=format&fit=crop&w=800&q=80', 'caption' => 'Mezanino reservado para grupos e reuniões'],
+                ],
             ],
             [
                 'number' => 6,
                 'name' => 'Mesa 06 • Balcão Barista Reserve',
                 'capacity' => 2,
                 'location' => 'Setor B - Frente à Máquina de Espresso',
+                'location_reference' => 'Banquetas altas em frente à barra de cafés especiais, logo à direita do caixa.',
                 'qr_token' => 'QR-CARDAPIO-M06-BARISTA',
                 'status' => 'available',
+                'photos' => [
+                    ['url' => 'https://images.unsplash.com/photo-1501339847302-ac426a4a7cbb?auto=format&fit=crop&w=800&q=80', 'caption' => 'Balcão em frente à estação de espresso'],
+                ],
             ],
         ];
 
         foreach ($tables as $t) {
-            DiningTable::updateOrCreate(['number' => $t['number']], $t);
+            $photos = $t['photos'] ?? [];
+            unset($t['photos']);
+            $tableModel = DiningTable::updateOrCreate(['number' => $t['number']], $t);
+
+            if ($tableModel->photos()->count() === 0) {
+                foreach ($photos as $photo) {
+                    DiningTablePhoto::create([
+                        'dining_table_id' => $tableModel->id,
+                        'photo_url' => $photo['url'],
+                        'caption' => $photo['caption'],
+                    ]);
+                }
+            }
         }
 
         $notices = [
