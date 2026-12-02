@@ -27,29 +27,6 @@ class HomePage extends Component
         $this->resetValidation();
     }
 
-    public function quickFill(string $role): void
-    {
-        $this->authMode = 'login';
-        $credentials = [
-            'admin' => ['admin@cardapio.com', 'admin123', 'Administrador', 'Clique em "Acessar Plataforma" para entrar no painel completo.'],
-            'client' => ['cliente@cardapio.com', 'cliente123', 'Cliente', 'Clique em "Acessar Plataforma" para reservar mesa e pedir.'],
-            'kitchen1' => ['cozinha1@cardapio.com', 'cozinha123', 'Cozinha 1', 'Clique em "Acessar Plataforma" para gerenciar preparo e mesas.'],
-            'kitchen2' => ['cozinha2@cardapio.com', 'cozinha123', 'Cozinha 2', 'Clique em "Acessar Plataforma" para gerenciar preparo e mesas.'],
-            'waiter1' => ['garcom1@cardapio.com', 'garcom123', 'Garçom 1', 'Clique em "Acessar Plataforma" para visualizar entregas da cozinha.'],
-            'waiter2' => ['garcom2@cardapio.com', 'garcom123', 'Garçom 2', 'Clique em "Acessar Plataforma" para visualizar entregas da cozinha.'],
-        ];
-
-        $selected = $credentials[$role] ?? $credentials['client'];
-        $this->email = $selected[0];
-        $this->password = $selected[1];
-
-        $this->dispatch('toast', [
-            'type' => 'info',
-            'title' => "Credenciais de {$selected[2]} preenchidas!",
-            'message' => $selected[3],
-        ]);
-    }
-
     public function authenticate()
     {
         if ($this->authMode === 'login') {
@@ -85,7 +62,7 @@ class HomePage extends Component
             $this->dispatch('toast', [
                 'type' => 'error',
                 'title' => 'Credenciais inválidas',
-                'message' => 'Verifique seu e-mail e senha ou use o acesso rápido de demonstração.',
+                'message' => 'Verifique seu e-mail e senha e tente novamente.',
             ]);
             return;
         }

@@ -13,7 +13,12 @@
                     Visualize as mesas e clientes de cada pedido, consulte garçons disponíveis, avise quando o pedido sair para entrega e reporte utensílios alimentares em falta ao administrador.
                 </p>
             </div>
-            <div class="flex flex-wrap gap-2">
+            <div class="flex flex-wrap items-center gap-2">
+                <a href="{{ route('favoritos') }}" wire:navigate
+                   class="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-white text-sb-dark hover:bg-sb-mint text-xs font-extrabold shadow transition">
+                    <x-icon name="bar-chart" class="w-4 h-4 text-sb-green" />
+                    <span>Ver Gráfico de Favoritos & Avaliações</span>
+                </a>
                 @foreach($availableWaiters as $w)
                     <span class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-white/15 border border-white/20 text-xs font-bold">
                         <span class="w-2 h-2 rounded-full bg-emerald-300"></span>

@@ -6,6 +6,8 @@ use App\Models\Category;
 use App\Models\DiningTable;
 use App\Models\DiningTablePhoto;
 use App\Models\Dish;
+use App\Models\DishFavorite;
+use App\Models\DishReview;
 use App\Models\Notice;
 use App\Models\Order;
 use App\Models\OrderItem;
@@ -34,6 +36,39 @@ class DatabaseSeeder extends Seeder
                 'role' => 'client',
                 'is_available' => true,
                 'phone' => '(11) 98888-1111',
+                'password' => Hash::make('cliente123'),
+            ]
+        );
+
+        $client2 = User::updateOrCreate(
+            ['email' => 'mariana@cardapio.com'],
+            [
+                'name' => 'Mariana Alves (Cliente)',
+                'role' => 'client',
+                'is_available' => true,
+                'phone' => '(11) 98888-2222',
+                'password' => Hash::make('cliente123'),
+            ]
+        );
+
+        $client3 = User::updateOrCreate(
+            ['email' => 'rafael@cardapio.com'],
+            [
+                'name' => 'Rafael Mendes (Cliente)',
+                'role' => 'client',
+                'is_available' => true,
+                'phone' => '(11) 98888-3333',
+                'password' => Hash::make('cliente123'),
+            ]
+        );
+
+        $client4 = User::updateOrCreate(
+            ['email' => 'beatriz@cardapio.com'],
+            [
+                'name' => 'Beatriz Rocha (Cliente)',
+                'role' => 'client',
+                'is_available' => true,
+                'phone' => '(11) 98888-4444',
                 'password' => Hash::make('cliente123'),
             ]
         );
@@ -339,6 +374,67 @@ class DatabaseSeeder extends Seeder
 
         foreach ($notices as $notice) {
             Notice::updateOrCreate(['title' => $notice['title']], $notice);
+        }
+
+        // Seed de Comidas Favoritas e Avaliações com datas, anos e horários variados
+        if (DishFavorite::count() === 0 && DishReview::count() === 0) {
+            $dishMap = Dish::pluck('id', 'name');
+            $today = now();
+            $currentHour = (int) $today->format('H');
+
+            $sampleFavorites = [
+                [$client->id, 'Caramel Macchiato Reserve', $today->copy()->setTime($currentHour, 10)],
+                [$client->id, 'Croissant Amanteigado de Pistache', $today->copy()->setTime($currentHour, 15)],
+                [$client->id, 'Fettuccine ao Pesto Esmeralda & Burrata', $today->copy()->subDays(2)->setTime(12, 30)],
+                [$client2->id, 'Caramel Macchiato Reserve', $today->copy()->setTime($currentHour, 22)],
+                [$client2->id, 'Java Chip Frappuccino Emerald', $today->copy()->setTime(15, 45)],
+                [$client2->id, 'Croissant Amanteigado de Pistache', $today->copy()->subDays(5)->setTime(9, 20)],
+                [$client2->id, 'New York Cheesecake de Frutas Vermelhas', $today->copy()->subYear()->setTime(16, 10)],
+                [$client3->id, 'Caramel Macchiato Reserve', $today->copy()->subDays(1)->setTime(9, 15)],
+                [$client3->id, 'Fettuccine ao Pesto Esmeralda & Burrata', $today->copy()->setTime(12, 40)],
+                [$client3->id, 'Avocado Toast & Ovos Pochê', $today->copy()->subYear()->setTime(10, 5)],
+                [$client4->id, 'Croissant Amanteigado de Pistache', $today->copy()->setTime($currentHour, 35)],
+                [$client4->id, 'Java Chip Frappuccino Emerald', $today->copy()->subDays(3)->setTime(15, 10)],
+                [$client4->id, 'Matcha Green Tea Latte', $today->copy()->subYear()->setTime(14, 50)],
+            ];
+
+            foreach ($sampleFavorites as [$uid, $dName, $dt]) {
+                if (isset($dishMap[$dName])) {
+                    DishFavorite::create([
+                        'user_id' => $uid,
+                        'dish_id' => $dishMap[$dName],
+                        'created_at' => $dt,
+                        'updated_at' => $dt,
+                    ]);
+                }
+            }
+
+            $sampleReviews = [
+                [$client->id, 'Caramel Macchiato Reserve', 5, 'Equilíbrio perfeito entre o espresso e o caramelo artesanal!', $today->copy()->setTime($currentHour, 12)],
+                [$client->id, 'Croissant Amanteigado de Pistache', 5, 'Massa super folhada e recheio de pistache generoso.', $today->copy()->setTime($currentHour, 18)],
+                [$client->id, 'Fettuccine ao Pesto Esmeralda & Burrata', 4, 'Burrata impecável e molho muito aromático.', $today->copy()->subDays(2)->setTime(12, 50)],
+                [$client2->id, 'Caramel Macchiato Reserve', 5, 'Meu café favorito da casa, sempre chega quentinho na mesa.', $today->copy()->setTime($currentHour, 28)],
+                [$client2->id, 'Java Chip Frappuccino Emerald', 5, 'Refrescante e com bastante gotas de chocolate belga!', $today->copy()->setTime(15, 50)],
+                [$client2->id, 'New York Cheesecake de Frutas Vermelhas', 4, 'Calda rústica deliciosa, doce na medida certa.', $today->copy()->subYear()->setTime(16, 25)],
+                [$client3->id, 'Fettuccine ao Pesto Esmeralda & Burrata', 5, 'Prato digno de restaurante premiado, recomendo demais.', $today->copy()->setTime(13, 5)],
+                [$client3->id, 'Avocado Toast & Ovos Pochê', 4, 'Ótima opção para brunch, ovos no ponto exato.', $today->copy()->subYear()->setTime(10, 20)],
+                [$client4->id, 'Croissant Amanteigado de Pistache', 5, 'O melhor croissant que já provei!', $today->copy()->setTime($currentHour, 40)],
+                [$client4->id, 'Matcha Green Tea Latte', 4, 'Matcha autêntico e bem cremoso.', $today->copy()->subDays(1)->setTime(9, 45)],
+                [$client4->id, 'Sanduíche Ciabatta Caprese & Presunto Parma', 5, 'Ciabatta crocante e ingredientes super frescos.', $today->copy()->subDays(3)->setTime(19, 15)],
+            ];
+
+            foreach ($sampleReviews as [$uid, $dName, $stars, $comment, $dt]) {
+                if (isset($dishMap[$dName])) {
+                    DishReview::create([
+                        'user_id' => $uid,
+                        'dish_id' => $dishMap[$dName],
+                        'rating' => $stars,
+                        'comment' => $comment,
+                        'created_at' => $dt,
+                        'updated_at' => $dt,
+                    ]);
+                }
+            }
         }
     }
 }

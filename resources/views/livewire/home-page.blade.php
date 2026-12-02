@@ -71,11 +71,6 @@
                         <x-icon name="layout-dashboard" class="w-4 h-4" />
                         Ir para o Painel ({{ auth()->user()->roleLabel() }})
                     </a>
-                @else
-                    <div class="hidden sm:flex items-center gap-2 bg-sb-soft border border-sb-green/15 px-3.5 py-1.5 rounded-full text-xs font-bold text-sb-dark">
-                        <x-icon name="shield-check" class="w-4 h-4 text-sb-green" />
-                        4 Perfis: Admin, Cozinha, Garçom & Cliente
-                    </div>
                 @endauth
             </div>
         </div>
@@ -328,80 +323,6 @@
                                 </span>
                             </button>
                         </form>
-
-                        <!-- Acesso Rápido de Demonstração (Admin, Cliente, Cozinha & Garçom) -->
-                        <div class="mt-6 pt-6 border-t border-slate-100">
-                            <p class="text-[11px] font-extrabold uppercase tracking-wider text-slate-400 text-center mb-3">
-                                Preenchimento Rápido para Testes (1 Clique)
-                            </p>
-                            <div class="grid grid-cols-2 gap-2.5">
-                                <button type="button"
-                                        wire:click="quickFill('admin')"
-                                        class="p-2.5 rounded-xl border border-sb-green/25 bg-sb-soft/60 hover:bg-sb-mint/60 text-left transition group cursor-pointer">
-                                    <div class="flex items-center justify-between">
-                                        <span class="text-[11px] font-extrabold text-sb-green uppercase">Perfil Admin</span>
-                                        <x-icon name="crown" class="w-3.5 h-3.5 text-sb-green" />
-                                    </div>
-                                    <p class="text-[11px] text-slate-600 font-mono truncate mt-0.5">admin@cardapio.com</p>
-                                    <p class="text-[10px] text-slate-400">Senha: admin123</p>
-                                </button>
-
-                                <button type="button"
-                                        wire:click="quickFill('client')"
-                                        class="p-2.5 rounded-xl border border-slate-200 bg-slate-50 hover:bg-slate-100 text-left transition group cursor-pointer">
-                                    <div class="flex items-center justify-between">
-                                        <span class="text-[11px] font-extrabold text-sb-dark uppercase">Perfil Cliente</span>
-                                        <x-icon name="qr-code" class="w-3.5 h-3.5 text-sb-dark" />
-                                    </div>
-                                    <p class="text-[11px] text-slate-600 font-mono truncate mt-0.5">cliente@cardapio.com</p>
-                                    <p class="text-[10px] text-slate-400">Senha: cliente123</p>
-                                </button>
-
-                                <button type="button"
-                                        wire:click="quickFill('kitchen1')"
-                                        class="p-2.5 rounded-xl border border-orange-200 bg-orange-50/70 hover:bg-orange-100/70 text-left transition group cursor-pointer">
-                                    <div class="flex items-center justify-between">
-                                        <span class="text-[11px] font-extrabold text-orange-700 uppercase">Cozinha 1</span>
-                                        <x-icon name="utensils" class="w-3.5 h-3.5 text-orange-700" />
-                                    </div>
-                                    <p class="text-[11px] text-slate-600 font-mono truncate mt-0.5">cozinha1@cardapio.com</p>
-                                    <p class="text-[10px] text-slate-400">Senha: cozinha123</p>
-                                </button>
-
-                                <button type="button"
-                                        wire:click="quickFill('kitchen2')"
-                                        class="p-2.5 rounded-xl border border-orange-200 bg-orange-50/70 hover:bg-orange-100/70 text-left transition group cursor-pointer">
-                                    <div class="flex items-center justify-between">
-                                        <span class="text-[11px] font-extrabold text-orange-700 uppercase">Cozinha 2</span>
-                                        <x-icon name="utensils" class="w-3.5 h-3.5 text-orange-700" />
-                                    </div>
-                                    <p class="text-[11px] text-slate-600 font-mono truncate mt-0.5">cozinha2@cardapio.com</p>
-                                    <p class="text-[10px] text-slate-400">Senha: cozinha123</p>
-                                </button>
-
-                                <button type="button"
-                                        wire:click="quickFill('waiter1')"
-                                        class="p-2.5 rounded-xl border border-sky-200 bg-sky-50/70 hover:bg-sky-100/70 text-left transition group cursor-pointer">
-                                    <div class="flex items-center justify-between">
-                                        <span class="text-[11px] font-extrabold text-sky-700 uppercase">Garçom 1</span>
-                                        <x-icon name="concierge-bell" class="w-3.5 h-3.5 text-sky-700" />
-                                    </div>
-                                    <p class="text-[11px] text-slate-600 font-mono truncate mt-0.5">garcom1@cardapio.com</p>
-                                    <p class="text-[10px] text-slate-400">Senha: garcom123</p>
-                                </button>
-
-                                <button type="button"
-                                        wire:click="quickFill('waiter2')"
-                                        class="p-2.5 rounded-xl border border-sky-200 bg-sky-50/70 hover:bg-sky-100/70 text-left transition group cursor-pointer">
-                                    <div class="flex items-center justify-between">
-                                        <span class="text-[11px] font-extrabold text-sky-700 uppercase">Garçom 2</span>
-                                        <x-icon name="concierge-bell" class="w-3.5 h-3.5 text-sky-700" />
-                                    </div>
-                                    <p class="text-[11px] text-slate-600 font-mono truncate mt-0.5">garcom2@cardapio.com</p>
-                                    <p class="text-[10px] text-slate-400">Senha: garcom123</p>
-                                </button>
-                            </div>
-                        </div>
                     </div>
                 </div>
             </div>

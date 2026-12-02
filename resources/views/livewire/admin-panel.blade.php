@@ -36,8 +36,16 @@
                 </a>
             </div>
 
-            <!-- Indicador de Mesa Reservada (se houver) + Perfil + Logout -->
+            <!-- Indicador de Mesa Reservada (se houver) + Favoritos/Avaliações + Perfil + Logout -->
             <div class="flex items-center gap-3">
+                @if(!$user->isWaiter())
+                    <a href="{{ route('favoritos') }}" wire:navigate
+                       class="inline-flex items-center gap-2 px-3.5 py-2 rounded-xl bg-sb-gold/95 hover:bg-sb-gold text-sb-deep text-xs font-extrabold transition shadow-sm">
+                        <x-icon :name="$user->isClient() ? 'heart' : 'bar-chart'" class="w-4 h-4" />
+                        <span>{{ $user->isClient() ? 'Favoritos & Avaliações' : 'Gráfico Favoritos & Avaliações' }}</span>
+                    </a>
+                @endif
+
                 @if($myReservedTable)
                     <button type="button"
                             wire:click="openQrModal({{ $myReservedTable->id }})"
@@ -92,6 +100,12 @@
                             @endif
                         </button>
                     @endforeach
+
+                    <a href="{{ route('favoritos') }}" wire:navigate
+                       class="px-4 py-2 rounded-xl text-xs font-extrabold whitespace-nowrap flex items-center gap-2 transition-all duration-200 text-sb-gold hover:text-white hover:bg-white/10">
+                        <x-icon name="bar-chart" class="w-4 h-4" />
+                        <span>Gráfico Favoritos & Avaliações</span>
+                    </a>
                 </div>
             </div>
         @endif
@@ -1003,6 +1017,12 @@
                             <x-icon name="receipt" class="w-4 h-4" />
                             <span>3. Acompanhar Meus Pedidos ({{ $myOrders->count() }})</span>
                         </button>
+
+                        <a href="{{ route('favoritos') }}" wire:navigate
+                           class="px-5 py-3 rounded-2xl text-xs font-extrabold flex items-center gap-2.5 transition-all text-rose-700 bg-rose-50 hover:bg-rose-100 border border-rose-200">
+                            <x-icon name="heart" class="w-4 h-4" />
+                            <span>4. Comidas Favoritas & Avaliações</span>
+                        </a>
                     </div>
 
                     @if($myReservedTable)

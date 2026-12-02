@@ -72,4 +72,14 @@ class User extends Authenticatable
     {
         return $this->hasMany(Order::class);
     }
+
+    public function favoriteDishes()
+    {
+        return $this->hasMany(DishFavorite::class);
+    }
+
+    public function dishReviews()
+    {
+        return $this->hasMany(DishReview::class);
+    }
 }
